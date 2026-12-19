@@ -13,6 +13,7 @@ import (
 	"os"
 	"path/filepath"
 	"sort"
+	"strconv"
 	"strings"
 	"sync"
 	"time"
@@ -454,6 +455,183 @@ func handleCacheAPI(w http.ResponseWriter, r *http.Request) {
 	}
 }
 
+// ============================================================
+// 📦 B36 — نقاط نهاية أرشيف البيانات اليومية للمتحكم
+// تسمح باسترجاع البيانات المؤرشفة (الاتصالات، المكالمات، الرسائل، الإشعارات، العتاد، الموقع)
+// مع فلترة حسب نقاط البداية والنهاية للمسار.
+// ============================================================
+
+// archiveListResponse يعيد قائمة الأرشيفات اليومية المتاحة لجهاز معين
+func handleArchiveListAPI(w http.ResponseWriter, r *http.Request) {
+	w.Header().Set("Access-Control-Allow-Origin", "*")
+	w.Header().Set("Access-Control-Allow-Methods", "GET, OPTIONS")
+	w.Header().Set("Access-Control-Allow-Headers", "Content-Type")
+	if r.Method == http.MethodOptions {
+		w.WriteHeader(http.StatusNoContent)
+		return
+	}
+	if r.Method != http.MethodGet {
+		w.Header().Set("Content-Type", "application/json")
+		w.WriteHeader(http.StatusMethodNotAllowed)
+		json.NewEncoder(w).Encode(map[string]interface{}{"ok": false, "error": "روشت غير مدعوم"})
+		return
+	}
+	deviceID := r.URL.Query().Get("deviceId")
+	w.Header().Set("Content-Type", "application/json")
+	if deviceID == "" {
+		w.WriteHeader(http.StatusBadRequest)
+		json.NewEncoder(w).Encode(map[string]interface{}{"ok": false, "error": "مطلوب deviceId"})
+		return
+	}
+
+	// جمع الأرشيفات المتاحة من الكاش المحلي
+	cacheMu.RLock()
+	defer cacheMu.RUnlock()
+	cmds, ok := cacheData[deviceID]
+	if !ok || cmds == nil {
+		w.WriteHeader(http.StatusOK)
+		json.NewEncoder(w).Encode(map[string]interface{}{
+			"ok":      true,
+			"deviceId": deviceID,
+			"archives": []interface{}{},
+			"ts":       time.Now().UnixMilli(),
+		})
+		return
+	}
+
+	type archiveEntry struct {
+		ID      string `json:"id"`
+		Name    string `json:"name"`
+		Ts      int64  `json:"ts"`
+		Kind    string `json:"kind"`
+		Count   int    `json:"count"`
+		StartTs int64  `json:"startTs"`
+		EndTs   int64  `json:"endTs"`
+	}
+	var archives []archiveEntry
+
+	for cmd, entry := range cmds {
+		if entry == nil || entry.Data == nil {
+			continue
+		}
+		var parsed map[string]interface{}
+		if err := json.Unmarshal(entry.Data, &parsed); err != nil {
+			continue
+		}
+		kind, _ := parsed["kind"].(string)
+		ts, _ := parsed["ts"].(float64)
+		count, _ := parsed["count"].(float64)
+		startTs, _ := parsed["startTs"].(float64)
+		endTs, _ := parsed["endTs"].(float64)
+		name, _ := parsed["name"].(string)
+
+		archives = append(archives, archiveEntry{
+			ID:      cmd,
+			Name:    name,
+			Ts:      int64(ts),
+			Kind:    kind,
+			Count:   int(count),
+			StartTs: int64(startTs),
+			EndTs:   int64(endTs),
+		})
+	}
+
+	w.WriteHeader(http.StatusOK)
+	json.NewEncoder(w).Encode(map[string]interface{}{
+		"ok":        true,
+		"deviceId":  deviceID,
+		"archives":  archives,
+		"total":     len(archives),
+		"ts":        time.Now().UnixMilli(),
+	})
+}
+
+// handleArchivePointsAPI يعيد نقاط الأرشيف لملف أرشيف محدد مع إمكانية فلترة حسب نقاط البداية والنهاية
+func handleArchivePointsAPI(w http.ResponseWriter, r *http.Request) {
+	w.Header().Set("Access-Control-Allow-Origin", "*")
+	w.Header().Set("Access-Control-Allow-Methods", "GET, OPTIONS")
+	w.Header().Set("Access-Control-Allow-Headers", "Content-Type")
+	if r.Method == http.MethodOptions {
+		w.WriteHeader(http.StatusNoContent)
+		return
+	}
+	if r.Method != http.MethodGet {
+		w.Header().Set("Content-Type", "application/json")
+		w.WriteHeader(http.StatusMethodNotAllowed)
+		json.NewEncoder(w).Encode(map[string]interface{}{"ok": false, "error": "روشت غير مدعوم"})
+		return
+	}
+	deviceID := r.URL.Query().Get("deviceId")
+	archiveID := r.URL.Query().Get("archiveId")
+	startTs := r.URL.Query().Get("startTs")
+	endTs := r.URL.Query().Get("endTs")
+	w.Header().Set("Content-Type", "application/json")
+	if deviceID == "" || archiveID == "" {
+		w.WriteHeader(http.StatusBadRequest)
+		json.NewEncoder(w).Encode(map[string]interface{}{"ok": false, "error": "مطلوب deviceId و archiveId"})
+		return
+	}
+
+	cacheMu.RLock()
+	cmds, ok := cacheData[deviceID]
+	cacheMu.RUnlock()
+	if !ok || cmds == nil {
+		w.WriteHeader(http.StatusNotFound)
+		json.NewEncoder(w).Encode(map[string]interface{}{"ok": false, "error": "لا بيانات archived لهذا المضيف"})
+		return
+	}
+
+	entry, found := cmds[archiveID]
+	if !found || entry == nil || entry.Data == nil {
+		w.WriteHeader(http.StatusNotFound)
+		json.NewEncoder(w).Encode(map[string]interface{}{"ok": false, "error": "الأرشيف غير موجود"})
+		return
+	}
+
+	var parsed map[string]interface{}
+	if err := json.Unmarshal(entry.Data, &parsed); err != nil {
+		w.WriteHeader(http.StatusInternalServerError)
+		json.NewEncoder(w).Encode(map[string]interface{}{"ok": false, "error": "فشل تحليل بيانات الأرشيف"})
+		return
+	}
+
+	// استخراج النقاط مع فلترة حسب نقاط البداية والنهاية إذا تم توفيرها
+	var points []interface{}
+	if ptsRaw, ok := parsed["points"]; ok {
+		ptsArr, isArr := ptsRaw.([]interface{})
+		if isArr {
+			startFilter, _ := strconv.ParseInt(startTs, 10, 64)
+			endFilter, _ := strconv.ParseInt(endTs, 10, 64)
+			for _, p := range ptsArr {
+				pMap, isMap := p.(map[string]interface{})
+				if !isMap {
+					continue
+				}
+				ts, _ := pMap["ts"].(float64)
+				if startFilter > 0 && int64(ts) < startFilter {
+					continue
+				}
+				if endFilter > 0 && int64(ts) > endFilter {
+					continue
+				}
+				points = append(points, pMap)
+			}
+		}
+	}
+
+	w.WriteHeader(http.StatusOK)
+	json.NewEncoder(w).Encode(map[string]interface{}{
+		"ok":       true,
+		"deviceId": deviceID,
+		"archiveId": archiveID,
+		"points":    points,
+		"count":     len(points),
+		"ts":        entry.Ts,
+	})
+}
+
+// strconv مطلوب لتحويلタイムスタンپ
+
 // Prometheus metrics
 var (
 	wsConnections = promauto.NewGauge(prometheus.GaugeOpts{
@@ -576,6 +754,9 @@ func main() {
 	http.HandleFunc("/api/state", handleStateAPI)
 	// B12 — البيانات المخزنة على الخادم: آخر ردود قوائم المضيف تُحفظ تلقائياً وتُقدَّم للمتحكم
 	http.HandleFunc("/api/cache", handleCacheAPI)
+	// B36 — نقاط نهاية أرشيف البيانات اليومية (الاتصالات، المكالمات، الرسائل، الإشعارات، العتاد، الموقع)
+	http.HandleFunc("/api/archive/list", handleArchiveListAPI)
+	http.HandleFunc("/api/archive/points", handleArchivePointsAPI)
 	http.HandleFunc("/api/blob", handleBlobAPI)
 	// B6: مسار القائمة التي تعتمد عليها لوحة الخزنة ونافذة الحالة في لوحة التحكم (كان يُرجع 404 صامتاً)
 	http.HandleFunc("/api/blob/list", handleBlobListAPI)
@@ -1189,6 +1370,20 @@ func handleBlobAPI(w http.ResponseWriter, r *http.Request) {
 		}
 		blobData[deviceID][kind][name] = item
 		blobTrack(deviceID, item, prev)
+		
+		// Also cache in cacheData for archive retrieval via /api/archive/* endpoints
+		cacheMu.Lock()
+		if cacheData[deviceID] == nil {
+			cacheData[deviceID] = make(map[string]*cacheEntry)
+		}
+		// Use kind as archive ID (e.g., "contacts_daily_2026-11-18")
+		cacheData[deviceID][kind] = &cacheEntry{
+			Ts: item.Ts,
+			Data: json.RawMessage(data),
+		}
+		cacheDirty = true
+		cacheMu.Unlock()
+		
 		w.Header().Set("Content-Type", "application/json")
 		json.NewEncoder(w).Encode(map[string]interface{}{"ok": true, "dedup": false, "sha256": sum, "size": item.Size})
 
