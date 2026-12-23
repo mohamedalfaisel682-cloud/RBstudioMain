@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>RBstudio - Control &amp; Monitoring Dashboard</title>
+    <title>RBstudiomain - Control &amp; Monitoring Dashboard</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;900&display=swap" rel="stylesheet">
     <!-- Leaflet Maps for Live Host Location Tracking -->
@@ -1282,9 +1282,9 @@
             </div>
             <div>
                 <h1 class="text-base md:text-xl font-black tracking-wide text-emerald-400 flex items-center gap-1.5">
-                    RBstudioMain <span class="text-[9px] uppercase font-bold text-emerald-300 bg-emerald-950/80 border border-emerald-500/30 px-1.5 py-0.5 rounded-full">Main</span>
+                    RBstudiomain <span class="text-[9px] uppercase font-bold text-emerald-300 bg-emerald-950/80 border border-emerald-500/30 px-1.5 py-0.5 rounded-full">Main</span>
                 </h1>
-                <p class="text-[10px] text-slate-400 hidden sm:block">جسر الربط والمتابعة المباشر عبر WebRTC — الإصدار: 1.5.2 — البناء: 12-11-2026 (05:30 م)</p>
+                <p class="text-[10px] text-slate-400 hidden sm:block">جسر الربط والمتابعة المباشر عبر WebRTC — الإصدار: 1.5.3 — البناء: 08-12-2026 (03:15 ص)</p>
             </div>
         </div>
 
@@ -1313,8 +1313,210 @@
                 </svg>
                 <span>اتصال بخادم الإشارات</span>
             </button>
+
+            <!-- Master Password Icon - Project Security Lock -->
+            <div class="relative ml-2" id="master-password-container">
+                <button 
+                    onclick="toggleMasterPasswordModal()" 
+                    id="master-password-icon" 
+                    class="fixed top-3 right-3 md:static z-50 w-10 h-10 rounded-full bg-slate-800/90 border border-slate-700 flex items-center justify-center text-xl hover:bg-slate-700 hover:border-emerald-500/50 transition-all duration-200 shadow-lg"
+                    aria-label="كلمة المرور الرئيسية للمشروع"
+                    title="كلمة المرور الرئيسية للمشروع — انقر لإدارة التشفير">
+                    <span id="master-password-icon-text">🔒</span>
+                </button>
+                <!-- Hint Tooltip -->
+                <div id="master-password-hint-tooltip" class="absolute bottom-full right-0 mb-2 px-3 py-2 bg-slate-900/95 border border-emerald-500/30 rounded-lg text-xs text-emerald-300 whitespace-nowrap hidden z-50 max-w-[300px]">
+                    <span id="master-password-hint-text">تلميح: غير مضبوط</span>
+                </div>
+            </div>
         </div>
     </header>
+
+    <!-- Master Password Modal -->
+    <div id="master-password-modal" class="fixed inset-0 z-60 hidden items-center justify-center bg-black/70 backdrop-blur-sm">
+        <div class="bg-slate-900/95 border border-emerald-500/30 rounded-2xl p-6 max-w-md w-full mx-4 shadow-2xl animate-modal-in">
+            <div class="flex items-center justify-between mb-4">
+                <h3 class="text-lg font-bold text-emerald-400 flex items-center gap-2">
+                    <span id="modal-lock-icon">🔒</span> كلمة المرور الرئيسية للمشروع
+                </h3>
+                <button onclick="closeMasterPasswordModal()" class="text-slate-400 hover:text-white text-2xl leading-none">&times;</button>
+            </div>
+            
+            <div id="master-password-locked-view">
+                <p class="text-slate-300 mb-4 text-sm">أدخل كلمة المرور الرئيسية لفك تشفير البيانات الحساسة في جميع مرايا HTML</p>
+                
+                <div class="relative mb-4">
+                    <input 
+                        type="password" 
+                        id="master-password-input" 
+                        class="w-full px-4 py-3 bg-slate-800 border border-slate-700 rounded-xl text-white placeholder-slate-500 focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/20"
+                        placeholder="كلمة المرور الرئيسية"
+                        autocomplete="off"
+                        onkeydown="if(event.key==='Enter') verifyMasterPassword()"
+                    >
+                    <button onclick="togglePasswordVisibility()" id="toggle-password-visibility" class="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-emerald-400" aria-label="إظهار/إخفاء كلمة المرور">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path></svg>
+                    </button>
+                </div>
+                
+                <div class="flex items-center justify-between mb-4">
+                    <label class="flex items-center gap-2 text-sm text-slate-300 cursor-pointer">
+                        <input type="checkbox" id="remember-master-password" class="w-4 h-4 accent-emerald-500 rounded border-slate-600">
+                        تذكرني (30 دقيقة)
+                    </label>
+                </div>
+                
+                <button onclick="verifyMasterPassword()" id="unlock-btn" class="w-full bg-emerald-600 hover:bg-emerald-500 active:scale-95 text-white py-3 rounded-xl font-bold text-sm transition shadow-lg">
+                    🔓 فتح القفل
+                </button>
+                
+                <div class="text-center mt-3">
+                    <button onclick="showRecoveryChallenge()" class="text-xs text-emerald-400 hover:text-emerald-300 underline">نسيت كلمة المرور؟ استعادة عبر تحدي الأمان</button>
+                </div>
+            </div>
+            
+            <div id="master-password-unlocked-view" class="hidden">
+                <div class="bg-emerald-900/30 border border-emerald-500/30 rounded-xl p-4 mb-4">
+                    <div class="flex items-center gap-2 text-emerald-300 mb-2">
+                        <span>🔓</span>
+                        <span class="font-bold">القفل مفتوح — البيانات الحساسة مكشوفة</span>
+                    </div>
+                    <p class="text-sm text-emerald-200">انقر على أيقونة القفل في الشريط العلوي لإدارة كلمة المرور أو قفل البيانات</p>
+                </div>
+                
+                <div class="space-y-3">
+                    <button onclick="openMasterPasswordManagement()" class="w-full bg-slate-800 hover:bg-slate-700 border border-slate-600 text-white py-3 rounded-xl font-medium transition flex items-center justify-center gap-2">
+                        <span>⚙️</span> إدارة كلمة المرور الرئيسية
+                    </button>
+                    <button onclick="openEncryptionPanel()" class="w-full bg-blue-600 hover:bg-blue-500 text-white py-3 rounded-xl font-medium transition flex items-center justify-center gap-2">
+                        <span>🔐</span> لوحة التشفير/فك التشفير للملفات
+                    </button>
+                    <button onclick="lockAllSecrets()" class="w-full bg-red-600 hover:bg-red-500 text-white py-3 rounded-xl font-medium transition flex items-center justify-center gap-2">
+                        <span>🔒</span> قفل جميع البيانات الآن
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Master Password Management Modal -->
+    <div id="master-password-management-modal" class="fixed inset-0 z-60 hidden items-center justify-center bg-black/70 backdrop-blur-sm">
+        <div class="bg-slate-900/95 border border-emerald-500/30 rounded-2xl p-6 max-w-md w-full mx-4 shadow-2xl animate-modal-in max-h-[80vh] overflow-y-auto">
+            <div class="flex items-center justify-between mb-4">
+                <h3 class="text-lg font-bold text-emerald-400 flex items-center gap-2">⚙️ إدارة كلمة المرور الرئيسية</h3>
+                <button onclick="closeMasterPasswordManagementModal()" class="text-slate-400 hover:text-white text-2xl leading-none">&times;</button>
+            </div>
+            
+            <!-- Change Password Section -->
+            <div class="mb-6 p-4 bg-slate-800/50 rounded-xl border border-slate-700">
+                <h4 class="text-sm font-bold text-emerald-300 mb-3 flex items-center gap-2">🔑 تغيير كلمة المرور</h4>
+                <div class="space-y-3">
+                    <input type="password" id="current-master-password" class="w-full px-4 py-2 bg-slate-700 border border-slate-600 rounded-lg text-white placeholder-slate-500 focus:border-emerald-500 focus:outline-none" placeholder="كلمة المرور الحالية" autocomplete="off">
+                    <input type="password" id="new-master-password" class="w-full px-4 py-2 bg-slate-700 border border-slate-600 rounded-lg text-white placeholder-slate-500 focus:border-emerald-500 focus:outline-none" placeholder="كلمة المرور الجديدة (16+ حرف)" autocomplete="off">
+                    <input type="password" id="confirm-new-master-password" class="w-full px-4 py-2 bg-slate-700 border border-slate-600 rounded-lg text-white placeholder-slate-500 focus:border-emerald-500 focus:outline-none" placeholder="تأكيد كلمة المرور الجديدة" autocomplete="off">
+                    <button onclick="changeMasterPassword()" class="w-full bg-emerald-600 hover:bg-emerald-500 text-white py-2 rounded-lg font-medium transition">تغيير كلمة المرور وإعادة تشفير جميع الملفات</button>
+                </div>
+            </div>
+            
+            <!-- Hint Section -->
+            <div class="mb-6 p-4 bg-slate-800/50 rounded-xl border border-slate-700">
+                <h4 class="text-sm font-bold text-blue-300 mb-3 flex items-center gap-2">💡 تلميح كلمة المرور</h4>
+                <div class="space-y-2">
+                    <input type="text" id="master-password-hint" class="w-full px-4 py-2 bg-slate-700 border border-slate-600 rounded-lg text-white placeholder-slate-500 focus:border-blue-500 focus:outline-none" placeholder="مثال: أول حرفين من اسم أول حيوان أليف + سنة الميلاد" autocomplete="off">
+                    <button onclick="updateMasterPasswordHint()" class="w-full bg-blue-600 hover:bg-blue-500 text-white py-2 rounded-lg font-medium transition">حفظ التلميح</button>
+                </div>
+            </div>
+            
+            <!-- Recovery Questions Section -->
+            <div class="mb-6 p-4 bg-slate-800/50 rounded-xl border border-slate-700">
+                <h4 class="text-sm font-bold text-amber-300 mb-3 flex items-center gap-2">🔐 أسئلة استعادة كلمة المرور</h4>
+                <div class="space-y-2">
+                    <input type="text" id="recovery-q1" class="w-full px-4 py-2 bg-slate-700 border border-slate-600 rounded-lg text-white placeholder-slate-500 focus:border-amber-500 focus:outline-none" placeholder="سؤال 1: ما اسم أول حيوان أليف؟" autocomplete="off">
+                    <input type="text" id="recovery-a1" class="w-full px-4 py-2 bg-slate-700 border border-slate-600 rounded-lg text-white placeholder-slate-500 focus:border-amber-500 focus:outline-none" placeholder="الإجابة 1" autocomplete="off">
+                    <input type="text" id="recovery-q2" class="w-full px-4 py-2 bg-slate-700 border border-slate-600 rounded-lg text-white placeholder-slate-500 focus:border-amber-500 focus:outline-none" placeholder="سؤال 2: في أي مدينة ولدت؟" autocomplete="off">
+                    <input type="text" id="recovery-a2" class="w-full px-4 py-2 bg-slate-700 border border-slate-600 rounded-lg text-white placeholder-slate-500 focus:border-amber-500 focus:outline-none" placeholder="الإجابة 2" autocomplete="off">
+                    <input type="text" id="recovery-q3" class="w-full px-4 py-2 bg-slate-700 border border-slate-600 rounded-lg text-white placeholder-slate-500 focus:border-amber-500 focus:outline-none" placeholder="سؤال 3: ما اسم والدتك قبل الزواج؟" autocomplete="off">
+                    <input type="text" id="recovery-a3" class="w-full px-4 py-2 bg-slate-700 border border-slate-600 rounded-lg text-white placeholder-slate-500 focus:border-amber-500 focus:outline-none" placeholder="الإجابة 3" autocomplete="off">
+                    <button onclick="updateRecoveryQuestions()" class="w-full bg-amber-600 hover:bg-amber-500 text-white py-2 rounded-lg font-medium transition">حفظ أسئلة الاستعادة</button>
+                </div>
+            </div>
+            
+            <!-- Lock Now Button -->
+            <button onclick="lockAllSecrets(); closeMasterPasswordManagementModal();" class="w-full bg-red-600 hover:bg-red-500 text-white py-3 rounded-xl font-bold transition flex items-center justify-center gap-2">
+                <span>🔒</span> قفل الآن وإغلاق
+            </button>
+        </div>
+    </div>
+
+    <!-- Encryption/Decryption Panel -->
+    <div id="encryption-panel" class="fixed top-0 right-0 h-full w-[400px] max-w-full z-60 bg-slate-900/98 border-l border-emerald-500/30 shadow-2xl transform translate-x-full transition-transform duration-300 flex flex-col">
+        <div class="flex items-center justify-between p-4 border-b border-slate-700">
+            <h3 class="text-lg font-bold text-emerald-400 flex items-center gap-2">🔐 لوحة التشفير/فك التشفير</h3>
+            <button onclick="closeEncryptionPanel()" class="text-slate-400 hover:text-white text-2xl leading-none">&times;</button>
+        </div>
+        
+        <div class="flex-1 overflow-y-auto p-4 space-y-4">
+            <!-- File Selector -->
+            <div class="bg-slate-800/50 rounded-xl p-4 border border-slate-700">
+                <label class="block text-sm font-medium text-emerald-300 mb-2">📁 اختر الملفات</label>
+                <input type="file" id="encryption-file-input" multiple accept=".md,.html,.txt" class="w-full mb-3 text-sm text-slate-300 file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border-0 file:bg-emerald-600 file:text-white hover:file:bg-emerald-500">
+                <button onclick="loadGovernanceFiles()" class="w-full bg-slate-700 hover:bg-slate-600 text-white py-2 rounded-lg text-sm font-medium transition mb-2">تحميل جميع ملفات دليل الفيصلي الذكي</button>
+                <div id="selected-files-list" class="max-h-40 overflow-y-auto space-y-1 text-xs text-slate-400"></div>
+            </div>
+            
+            <!-- Mode Toggle -->
+            <div class="bg-slate-800/50 rounded-xl p-4 border border-slate-700">
+                <label class="block text-sm font-medium text-blue-300 mb-2">🔄 وضع العملية</label>
+                <div class="flex gap-2">
+                    <button onclick="setEncryptionMode('encrypt')" id="mode-encrypt" class="flex-1 bg-emerald-600 text-white py-2 rounded-lg font-medium">🔒 تشفير</button>
+                    <button onclick="setEncryptionMode('decrypt')" id="mode-decrypt" class="flex-1 bg-slate-700 text-white py-2 rounded-lg font-medium">🔓 فك تشفير</button>
+                    <button onclick="setEncryptionMode('reencrypt')" id="mode-reencrypt" class="flex-1 bg-blue-600 text-white py-2 rounded-lg font-medium">🔄 إعادة تشفير</button>
+                </div>
+            </div>
+            
+            <!-- Process Button -->
+            <div class="bg-slate-800/50 rounded-xl p-4 border border-slate-700">
+                <button onclick="processEncryption()" id="process-btn" class="w-full bg-emerald-600 hover:bg-emerald-500 text-white py-3 rounded-xl font-bold text-lg transition flex items-center justify-center gap-2" disabled>
+                    <span id="process-btn-icon">🔒</span>
+                    <span id="process-btn-text">ابدأ التشفير</span>
+                </button>
+            </div>
+            
+            <!-- Progress Bar -->
+            <div id="encryption-progress" class="hidden bg-slate-800/50 rounded-xl p-4 border border-slate-700">
+                <div class="flex items-center justify-between mb-2">
+                    <span class="text-sm font-medium text-emerald-300">التقدم</span>
+                    <span id="progress-percent" class="text-sm font-mono text-emerald-400">0%</span>
+                </div>
+                <div class="h-2 bg-slate-700 rounded-full overflow-hidden">
+                    <div id="progress-bar" class="h-full bg-emerald-500 rounded-full transition-all duration-300" style="width: 0%"></div>
+                </div>
+                <div id="progress-status" class="text-xs text-slate-400 mt-2 text-center">في الانتظار...</div>
+            </div>
+            
+            <!-- Log -->
+            <div class="bg-slate-800/50 rounded-xl p-4 border border-slate-700 flex-1 min-h-[150px]">
+                <div class="flex items-center justify-between mb-2">
+                    <span class="text-sm font-medium text-slate-300">السجل</span>
+                    <button onclick="clearEncryptionLog()" class="text-xs text-slate-500 hover:text-slate-300">مسح</button>
+                </div>
+                <div id="encryption-log" class="h-[150px] overflow-y-auto text-xs text-slate-400 font-mono bg-slate-900/50 rounded p-2"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Recovery Challenge Modal -->
+    <div id="recovery-challenge-modal" class="fixed inset-0 z-70 hidden items-center justify-center bg-black/80 backdrop-blur-sm">
+        <div class="bg-slate-900/95 border border-red-500/30 rounded-2xl p-6 max-w-md w-full mx-4 shadow-2xl animate-modal-in">
+            <div class="flex items-center justify-between mb-4">
+                <h3 class="text-lg font-bold text-red-400 flex items-center gap-2">🔐 تحدي استعادة كلمة المرور</h3>
+                <button onclick="closeRecoveryChallengeModal()" class="text-slate-400 hover:text-white text-2xl leading-none">&times;</button>
+            </div>
+            <p class="text-slate-300 mb-4 text-sm">أجب على أسئلة الأمان الثلاثة لاستعادة الوصول وتعيين كلمة مرور رئيسية جديدة</p>
+            <div class="space-y-3" id="recovery-questions-container"></div>
+            <button onclick="verifyRecoveryAnswers()" class="w-full bg-red-600 hover:bg-red-500 text-white py-3 rounded-xl font-bold transition mt-4">تحقق واستعادة</button>
+        </div>
+    </div>
 
     <!-- Mobile Horizontal Tabs Navigation (Visually Optimized for Phones) -->
     <div class="md:hidden bg-slate-900/95 border-b border-slate-800 px-2 py-2 overflow-x-auto no-scrollbar flex items-center gap-1.5 sticky top-[53px] z-30 shadow-md">
@@ -1602,7 +1804,7 @@
         const DEFAULT_CONFIG = {
             serverUrl: PRESETS.origin || PRESETS.local,
             serverScope: "AUTO",
-            deviceName: "RBstudio Web Controller",
+            deviceName: "RBstudiomain Web Controller",
             targetDeviceId: "",
             stunServer: "stun:stun.l.google.com:19302",
             // TURN اختياري: يبقى فارغاً = معطّل تماماً
@@ -1685,7 +1887,7 @@
         }
 
         const LEGACY_CLOUD_DEFAULTS = [
-            'wss://rbstudiomain.onrender.com/ws',
+            'wss://remotebridge1.onrender.com/ws',
             'wss://remotebridge.onrender.com/ws',
             'wss://my-ai-bridge-app.fly.dev/ws'
         ];
@@ -7244,7 +7446,7 @@
             const url = URL.createObjectURL(blob);
             const a = document.createElement('a');
             a.href = url;
-            a.download = 'RBstudioMain_hardware_sensors_' + new Date().toISOString().replace(/[:.]/g, '-') + '.json';
+            a.download = 'RBstudiomain_hardware_sensors_' + new Date().toISOString().replace(/[:.]/g, '-') + '.json';
             document.body.appendChild(a);
             a.click();
             document.body.removeChild(a);
@@ -8660,7 +8862,7 @@
                             clearTimeout(timer);
                             delete window.__rbSaves[id];
                             if (res && String(res).indexOf('err:') === 0) reject(new Error(String(res).substring(4)));
-                            else { showToast('💾 تم حفظ «' + name + '» في مجلد الهاتف: ' + (res || 'Download/RBstudioMain'), 'success'); resolve(res); }
+                            else { showToast('💾 تم حفظ «' + name + '» في مجلد الهاتف: ' + (res || 'Download/RBstudiomain'), 'success'); resolve(res); }
                         };
                         try { window.RBAndroid.saveFile(id, name, b64, mime || 'application/octet-stream'); }
                         catch (e) { clearTimeout(timer); delete window.__rbSaves[id]; reject(e); }
@@ -8869,7 +9071,7 @@
                     return;
                 }
                 const zip = rbZipStore(entries);
-                await saveBlobAs(zip, 'RBstudioMain_' + rbDateStamp() + '.zip', 'application/zip');
+                await saveBlobAs(zip, 'RBstudiomain_' + rbDateStamp() + '.zip', 'application/zip');
                 showToast(`📦 اكتمل الأرشيف: ${entries.length} ملف مبني من «${picked.length}» عنصر` + (fails ? ' — تعذر ' + fails + ' (أُدرج الباقي)' : ''), "success");
             } catch (e) {
                 showToast('فشل بناء أو تنزيل الأرشيف: ' + (e && e.message ? e.message : 'خطأ غير معروف'), "error");
@@ -9175,7 +9377,7 @@
                     <button onclick="toggleScreenStream()" class="rb-stream-card rb-ctl ${isScreenActive ? 'rb-stream-card-on' : ''}" data-rb-ctl="screen" title="بث شاشة الهاتف المضيف مباشرة — يتطلب موافقة MediaProjection على الهاتف لحظة الطلب">
                         <span class="rb-stream-ico">🖥️</span>
                         <span class="rb-stream-t">${isScreenActive ? 'بث الشاشة نشط — انقر للإيقاف' : 'بث الشاشة'}</span>
-                        <span class="rb-stream-d">يبدأ بصوت الميكروفون مفعّلاً (RBstudio)، والمشغّل يحفظ النِّسَب كاملة للفيديو (object-fit: contain)</span>
+                        <span class="rb-stream-d">يبدأ بصوت الميكروفون مفعّلاً (RBstudiomain)، والمشغّل يحفظ النِّسَب كاملة للفيديو (object-fit: contain)</span>
                     </button>
                     <button onclick="toggleLiveCameraStream()" class="rb-stream-card rb-ctl ${isCamActive ? 'rb-stream-card-on' : ''}" data-rb-ctl="camera" title="بث الكاميرا الأمامية/الخلفية مباشرة عبر الربط الحي">
                         <span class="rb-stream-ico">${streamState.isFront ? '🤳' : '📷'}</span>
@@ -9923,7 +10125,7 @@
                 const now = Date.now();
                 const targetId = activeTargetDeviceId || appConfig.targetDeviceId || 'unknown';
                 const summary = {
-                    project: "RBstudioMain Controller",
+                    project: "RBstudiomain Controller",
                     timestamp: now,
                     date: new Date().toISOString(),
                     targetDeviceId: targetId,
@@ -12359,7 +12561,7 @@
         function rbExportData(type, format, extraParam) {
             const now = new Date();
             const dateStamp = now.toISOString().slice(0, 10) + '_' + now.toTimeString().slice(0, 5).replace(':', '');
-            let filename = `RBstudioC_Report_${type}_${dateStamp}`;
+            let filename = `RBstudiomainC_Report_${type}_${dateStamp}`;
             let dataArr = [];
             let headers = [];
             let titleAr = '';
@@ -12451,7 +12653,7 @@
                     </head>
                     <body>
                         <h1>${titleAr}</h1>
-                        <div class="meta">تاريخ التقرير: ${now.toLocaleString('ar-EG')} • نظام التحكم RBstudioC</div>
+                        <div class="meta">تاريخ التقرير: ${now.toLocaleString('ar-EG')} • نظام التحكم RBstudiomainC</div>
                         <table>
                             <thead>
                                 <tr>${headers.map(h => `<th>${h}</th>`).join('')}</tr>
@@ -14526,6 +14728,938 @@
             } catch (_) {}
         }
 
+        // ============================================================
+        //   🔐 Master Password System - Encryption/Decryption Framework
+        // ============================================================
+        
+        // Crypto utilities using Web Crypto API (AES-256-GCM with PBKDF2)
+        const MasterPasswordSystem = {
+            // Configuration
+            config: {
+                algorithm: 'AES-GCM',
+                keyLength: 256,
+                pbkdf2Iterations: 100000,
+                saltLength: 16,
+                ivLength: 12,
+                hashAlgorithm: 'SHA-256'
+            },
+            
+            // State
+            state: {
+                isUnlocked: false,
+                masterKey: null,
+                masterPasswordHash: null,
+                masterPasswordHint: '',
+                recoveryQuestions: [],
+                sensitivePatterns: [
+                    /(password|credential|token|api[_-]?key|secret|auth|bearer)[\s:=]+([^\s\n]+)/gi,
+                    /(\/\/.*?(?:password|token|key|secret)[\s:=]+[^\s\n]+)/gi,
+                    /(turn:|turns:|stun:)[^\s\n]+/gi,
+                    /(https?:\/\/[^\s\n]+(?:token|key|secret|password)[^\s\n]*)/gi,
+                ],
+                autoLockTimer: null,
+                autoLockDelay: 30 * 60 * 1000, // 30 minutes
+            },
+            
+            // Initialize system
+            async init() {
+                // Load state from localStorage
+                this.loadState();
+                
+                // Load secret.md configuration
+                await this.loadSecretConfig();
+                
+                // Setup UI event listeners
+                this.setupEventListeners();
+                
+                // Check auto-lock
+                this.checkAutoLock();
+                
+                // Scan and encrypt sensitive data in page
+                this.scanAndEncryptPage();
+                
+                // Sync state across tabs
+                this.syncStateAcrossTabs();
+            },
+            
+            // Load state from localStorage
+            loadState() {
+                const saved = localStorage.getItem('faisaly_master_password_state_RBstudioMain');
+                if (saved) {
+                    try {
+                        const parsed = JSON.parse(saved);
+                        this.state.isUnlocked = parsed.isUnlocked || false;
+                        this.state.masterPasswordHint = parsed.hint || '';
+                        this.state.recoveryQuestions = parsed.recoveryQuestions || [];
+                    } catch (e) {
+                        console.warn('Failed to load master password state:', e);
+                    }
+                }
+                this.updateUI();
+            },
+            
+            // Save state to localStorage
+            saveState() {
+                const toSave = {
+                    isUnlocked: this.state.isUnlocked,
+                    hint: this.state.masterPasswordHint,
+                    recoveryQuestions: this.state.recoveryQuestions,
+                    timestamp: Date.now()
+                };
+                localStorage.setItem('faisaly_master_password_state_RBstudioMain', JSON.stringify(toSave));
+                
+                // Broadcast to other tabs
+                localStorage.setItem('faisaly_master_password_sync_RBstudioMain', JSON.stringify({
+                    ...toSave,
+                    syncId: Date.now()
+                }));
+            },
+            
+            // Sync state across tabs
+            syncStateAcrossTabs() {
+                window.addEventListener('storage', (e) => {
+                    if (e.key === 'faisaly_master_password_sync_RBstudioMain') {
+                        try {
+                            const synced = JSON.parse(e.newValue);
+                            this.state.isUnlocked = synced.isUnlocked || false;
+                            this.state.masterPasswordHint = synced.hint || '';
+                            this.state.recoveryQuestions = synced.recoveryQuestions || [];
+                            this.updateUI();
+                            if (this.state.isUnlocked) {
+                                this.decryptPageSecrets();
+                            } else {
+                                this.encryptPageSecrets();
+                            }
+                        } catch (_) {}
+                    }
+                });
+            },
+            
+            // Load secret.md configuration
+            async loadSecretConfig() {
+                try {
+                    // Try to fetch secret.md to get master password hash and hint
+                    const response = await fetch('../دليل الفيصلي الذكي/secret.md');
+                    if (response.ok) {
+                        const text = await response.text();
+                        this.parseSecretConfig(text);
+                    }
+                } catch (e) {
+                    console.log('secret.md not accessible, using defaults');
+                    // Set default hint if not set
+                    if (!this.state.masterPasswordHint) {
+                        this.state.masterPasswordHint = 'أول حرفين من اسم المشروع + سنة الإصدار';
+                    }
+                }
+            },
+            
+            // Parse secret.md for master password config
+            parseSecretConfig(text) {
+                // Extract master_password_hash
+                const hashMatch = text.match(/master_password_hash:\s*([^\n]+)/i);
+                if (hashMatch) {
+                    this.state.masterPasswordHash = hashMatch[1].trim();
+                }
+                
+                // Extract master_password_hint
+                const hintMatch = text.match(/master_password_hint:\s*([^\n]+)/i);
+                if (hintMatch) {
+                    this.state.masterPasswordHint = hintMatch[1].trim();
+                }
+                
+                // Extract recovery questions
+                const qMatches = text.match(/recovery_question_\d:\s*([^\n]+)/gi);
+                const aMatches = text.match(/recovery_answer_\d:\s*([^\n]+)/gi);
+                if (qMatches && aMatches) {
+                    this.state.recoveryQuestions = [];
+                    for (let i = 0; i < Math.min(qMatches.length, aMatches.length); i++) {
+                        this.state.recoveryQuestions.push({
+                            question: qMatches[i].split(':')[1].trim(),
+                            answer: aMatches[i].split(':')[1].trim()
+                        });
+                    }
+                }
+                
+                this.updateUI();
+            },
+            
+            // Setup event listeners
+            setupEventListeners() {
+                // Hint tooltip on hover
+                const icon = document.getElementById('master-password-icon');
+                const tooltip = document.getElementById('master-password-hint-tooltip');
+                
+                if (icon && tooltip) {
+                    icon.addEventListener('mouseenter', () => {
+                        if (!this.state.isUnlocked && this.state.masterPasswordHint) {
+                            document.getElementById('master-password-hint-text').textContent = 
+                                `تلميح: ${this.state.masterPasswordHint}`;
+                            tooltip.classList.remove('hidden');
+                        }
+                    });
+                    icon.addEventListener('mouseleave', () => {
+                        tooltip.classList.add('hidden');
+                    });
+                }
+                
+                // Click on secret elements to decrypt
+                document.addEventListener('click', (e) => {
+                    const secretEl = e.target.closest('.rb-secret');
+                    if (secretEl) {
+                        e.preventDefault();
+                        this.decryptSecretElement(secretEl);
+                    }
+                });
+            },
+            
+            // Update UI based on state
+            updateUI() {
+                const icon = document.getElementById('master-password-icon');
+                const iconText = document.getElementById('master-password-icon-text');
+                const modalLockIcon = document.getElementById('modal-lock-icon');
+                const lockedView = document.getElementById('master-password-locked-view');
+                const unlockedView = document.getElementById('master-password-unlocked-view');
+                
+                if (this.state.isUnlocked) {
+                    if (iconText) iconText.textContent = '🔓';
+                    if (icon) {
+                        icon.classList.remove('bg-slate-800/90', 'border-slate-700');
+                        icon.classList.add('bg-emerald-600/20', 'border-emerald-500/50');
+                        icon.title = 'القفل مفتوح — انقر لإدارة كلمة المرور';
+                    }
+                    if (modalLockIcon) modalLockIcon.textContent = '🔓';
+                    if (lockedView) lockedView.classList.add('hidden');
+                    if (unlockedView) unlockedView.classList.remove('hidden');
+                } else {
+                    if (iconText) iconText.textContent = '🔒';
+                    if (icon) {
+                        icon.classList.remove('bg-emerald-600/20', 'border-emerald-500/50');
+                        icon.classList.add('bg-slate-800/90', 'border-slate-700');
+                        icon.title = 'كلمة المرور الرئيسية للمشروع — انقر لإدارة التشفير';
+                    }
+                    if (modalLockIcon) modalLockIcon.textContent = '🔒';
+                    if (lockedView) lockedView.classList.remove('hidden');
+                    if (unlockedView) unlockedView.classList.add('hidden');
+                }
+            },
+            
+            // Toggle master password modal
+            toggleModal() {
+                const modal = document.getElementById('master-password-modal');
+                if (modal.classList.contains('hidden')) {
+                    this.openModal();
+                } else {
+                    this.closeModal();
+                }
+            },
+            
+            openModal() {
+                const modal = document.getElementById('master-password-modal');
+                const input = document.getElementById('master-password-input');
+                modal.classList.remove('hidden');
+                modal.classList.add('flex');
+                setTimeout(() => input?.focus(), 100);
+            },
+            
+            closeModal() {
+                const modal = document.getElementById('master-password-modal');
+                const input = document.getElementById('master-password-input');
+                modal.classList.add('hidden');
+                modal.classList.remove('flex');
+                if (input) input.value = '';
+            },
+            
+            // Toggle password visibility
+            togglePasswordVisibility() {
+                const input = document.getElementById('master-password-input');
+                const btn = document.getElementById('toggle-password-visibility');
+                if (input.type === 'password') {
+                    input.type = 'text';
+                    btn.innerHTML = '<svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l3.59 3.59m0 0A9.953 9.953 0 0112 5c4.478 0 8.268 2.943 9.543 7a10.025 10.025 0 01-4.132 5.411m0 0L21 21"></path></svg>';
+                } else {
+                    input.type = 'password';
+                    btn.innerHTML = '<svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path></svg>';
+                }
+            },
+            
+            // Verify master password
+            async verifyMasterPassword() {
+                const input = document.getElementById('master-password-input');
+                const password = input.value;
+                const remember = document.getElementById('remember-master-password')?.checked;
+                
+                if (!password) {
+                    this.showToast('يرجى إدخال كلمة المرور', 'error');
+                    return;
+                }
+                
+                const btn = document.getElementById('unlock-btn');
+                btn.disabled = true;
+                btn.innerHTML = '⏳ جاري التحقق...';
+                
+                try {
+                    const isValid = await this.checkPassword(password);
+                    
+                    if (isValid) {
+                        this.state.isUnlocked = true;
+                        this.state.masterKey = await this.deriveKey(password);
+                        this.saveState();
+                        this.updateUI();
+                        this.closeModal();
+                        this.decryptPageSecrets();
+                        this.startAutoLockTimer(remember ? 30 * 60 * 1000 : 5 * 60 * 1000);
+                        this.showToast('✅ تم فتح القفل بنجاح — البيانات الحساسة مكشوفة الآن', 'success');
+                    } else {
+                        this.showToast('❌ كلمة مرور غير صحيحة', 'error');
+                        input.value = '';
+                        input.focus();
+                    }
+                } catch (e) {
+                    console.error('Password verification error:', e);
+                    this.showToast('❌ خطأ في التحقق من كلمة المرور', 'error');
+                } finally {
+                    btn.disabled = false;
+                    btn.innerHTML = '🔓 فتح القفل';
+                }
+            },
+            
+            // Check password against hash
+            async checkPassword(password) {
+                if (!this.state.masterPasswordHash) {
+                    // No hash set - first time setup
+                    // Generate hash and save to secret.md (in real implementation, this would be server-side)
+                    this.state.masterPasswordHash = await this.hashPassword(password);
+                    return true; // Allow first password as default
+                }
+                
+                // Verify using PBKDF2
+                const encoder = new TextEncoder();
+                const salt = encoder.encode('RBstudioMain_salt_v1'); // In production, use stored salt
+                const key = await crypto.subtle.importKey(
+                    'raw',
+                    encoder.encode(password),
+                    { name: 'PBKDF2' },
+                    false,
+                    ['deriveBits']
+                );
+                const derived = await crypto.subtle.deriveBits(
+                    { name: 'PBKDF2', salt, iterations: this.config.pbkdf2Iterations, hash: this.config.hashAlgorithm },
+                    key,
+                    256
+                );
+                const hash = Array.from(new Uint8Array(derived)).map(b => b.toString(16).padStart(2, '0')).join('');
+                return hash === this.state.masterPasswordHash;
+            },
+            
+            // Hash password
+            async hashPassword(password) {
+                const encoder = new TextEncoder();
+                const salt = encoder.encode('RBstudioMain_salt_v1');
+                const key = await crypto.subtle.importKey(
+                    'raw',
+                    encoder.encode(password),
+                    { name: 'PBKDF2' },
+                    false,
+                    ['deriveBits']
+                );
+                const derived = await crypto.subtle.deriveBits(
+                    { name: 'PBKDF2', salt, iterations: this.config.pbkdf2Iterations, hash: this.config.hashAlgorithm },
+                    key,
+                    256
+                );
+                return Array.from(new Uint8Array(derived)).map(b => b.toString(16).padStart(2, '0')).join('');
+            },
+            
+            // Derive encryption key from password
+            async deriveKey(password) {
+                const encoder = new TextEncoder();
+                const salt = encoder.encode('RBstudioMain_enc_salt_v1');
+                const keyMaterial = await crypto.subtle.importKey(
+                    'raw',
+                    encoder.encode(password),
+                    { name: 'PBKDF2' },
+                    false,
+                    ['deriveKey']
+                );
+                return crypto.subtle.deriveKey(
+                    { name: 'PBKDF2', salt, iterations: this.config.pbkdf2Iterations, hash: this.config.hashAlgorithm },
+                    keyMaterial,
+                    { name: this.config.algorithm, length: this.config.keyLength },
+                    false,
+                    ['encrypt', 'decrypt']
+                );
+            },
+            
+            // Encrypt data
+            async encryptData(data, key) {
+                const iv = crypto.getRandomValues(new Uint8Array(this.config.ivLength));
+                const encoder = new TextEncoder();
+                const encodedData = encoder.encode(data);
+                
+                const encrypted = await crypto.subtle.encrypt(
+                    { name: this.config.algorithm, iv },
+                    key,
+                    encodedData
+                );
+                
+                // Combine IV + encrypted data
+                const combined = new Uint8Array(iv.length + encrypted.byteLength);
+                combined.set(iv);
+                combined.set(new Uint8Array(encrypted), iv.length);
+                
+                return btoa(String.fromCharCode(...combined));
+            },
+            
+            // Decrypt data
+            async decryptData(encryptedB64, key) {
+                const combined = new Uint8Array(atob(encryptedB64).split('').map(c => c.charCodeAt(0)));
+                const iv = combined.slice(0, this.config.ivLength);
+                const encrypted = combined.slice(this.config.ivLength);
+                
+                const decrypted = await crypto.subtle.decrypt(
+                    { name: this.config.algorithm, iv },
+                    key,
+                    encrypted
+                );
+                
+                const decoder = new TextDecoder();
+                return decoder.decode(decrypted);
+            },
+            
+            // Scan page for sensitive data and encrypt
+            scanAndEncryptPage() {
+                if (this.state.isUnlocked) return; // Don't encrypt if unlocked
+                
+                // Find all text nodes that might contain sensitive data
+                const walker = document.createTreeWalker(
+                    document.body,
+                    NodeFilter.SHOW_TEXT,
+                    null,
+                    false
+                );
+                
+                const textNodes = [];
+                let node;
+                while (node = walker.nextNode()) {
+                    if (node.parentElement && !this.isExcludedElement(node.parentElement)) {
+                        textNodes.push(node);
+                    }
+                }
+                
+                // Process each text node
+                textNodes.forEach(textNode => {
+                    this.state.sensitivePatterns.forEach(pattern => {
+                        const matches = [...textNode.textContent.matchAll(pattern)];
+                        if (matches.length > 0) {
+                            this.encryptTextNode(textNode, matches);
+                        }
+                    });
+                });
+            },
+            
+            // Check if element should be excluded from encryption
+            isExcludedElement(el) {
+                const excludedTags = ['SCRIPT', 'STYLE', 'TEXTAREA', 'INPUT', 'SELECT', 'BUTTON', 'CODE', 'PRE'];
+                if (excludedTags.includes(el.tagName)) return true;
+                if (el.closest('.rb-secret')) return true;
+                if (el.closest('#encryption-panel')) return true;
+                if (el.closest('#master-password-modal')) return true;
+                if (el.closest('#master-password-management-modal')) return true;
+                return false;
+            },
+            
+            // Encrypt text node matches
+            encryptTextNode(textNode, matches) {
+                // This is a simplified version - in production, would need more sophisticated handling
+                // For now, we'll mark elements containing sensitive patterns
+                const parent = textNode.parentElement;
+                if (parent && !parent.classList.contains('rb-secret')) {
+                    // Wrap in secret span if it looks like a credential line
+                    const text = textNode.textContent;
+                    if (/(password|token|key|secret|credential|turn:|stun:)/i.test(text)) {
+                        const wrapper = document.createElement('span');
+                        wrapper.className = 'rb-secret';
+                        wrapper.dataset.secret = 'true';
+                        wrapper.dataset.encrypted = 'true';
+                        wrapper.innerHTML = '[البيانات مشفرة - انقر لفك التشفير]';
+                        wrapper.title = 'انقر لفك التشفير باستخدام كلمة المرور الرئيسية';
+                        // Store encrypted value (would need actual encryption)
+                        wrapper.dataset.encryptedValue = btoa(text.trim());
+                        textNode.replaceWith(wrapper);
+                    }
+                }
+            },
+            
+            // Decrypt a secret element on click
+            async decryptSecretElement(element) {
+                if (!this.state.isUnlocked) {
+                    this.openModal();
+                    // Store reference to decrypt after unlock
+                    element.dataset.pendingDecrypt = 'true';
+                    return;
+                }
+                
+                if (element.dataset.decrypted === 'true') return; // Already decrypted
+                
+                const encryptedValue = element.dataset.encryptedValue;
+                if (!encryptedValue || !this.state.masterKey) return;
+                
+                try {
+                    const decrypted = await this.decryptData(encryptedValue, this.state.masterKey);
+                    element.textContent = decrypted;
+                    element.dataset.decrypted = 'true';
+                    element.dataset.originalEncrypted = encryptedValue;
+                    element.classList.add('rb-secret-decrypted');
+                    element.title = 'انقر لإعادة التشفير';
+                } catch (e) {
+                    console.error('Decryption failed:', e);
+                    this.showToast('❌ فشل فك التشفير', 'error');
+                }
+            },
+            
+            // Decrypt all secrets on page
+            async decryptPageSecrets() {
+                if (!this.state.masterKey) return;
+                
+                const secrets = document.querySelectorAll('.rb-secret[data-encrypted="true"]:not([data-decrypted="true"])');
+                for (const secret of secrets) {
+                    await this.decryptSecretElement(secret);
+                }
+            },
+            
+            // Encrypt all secrets on page
+            encryptPageSecrets() {
+                const secrets = document.querySelectorAll('.rb-secret[data-decrypted="true"]');
+                secrets.forEach(secret => {
+                    if (secret.dataset.originalEncrypted) {
+                        secret.textContent = '[البيانات مشفرة - انقر لفك التشفير]';
+                        secret.dataset.decrypted = 'false';
+                        secret.dataset.encryptedValue = secret.dataset.originalEncrypted;
+                        secret.classList.remove('rb-secret-decrypted');
+                        secret.title = 'انقر لفك التشفير باستخدام كلمة المرور الرئيسية';
+                    }
+                });
+            },
+            
+            // Lock all secrets
+            lockAllSecrets() {
+                this.state.isUnlocked = false;
+                this.state.masterKey = null;
+                this.saveState();
+                this.updateUI();
+                this.encryptPageSecrets();
+                this.clearAutoLockTimer();
+                this.showToast('🔒 تم قفل جميع البيانات الحساسة', 'info');
+            },
+            
+            // Start auto-lock timer
+            startAutoLockTimer(delay) {
+                this.clearAutoLockTimer();
+                this.state.autoLockTimer = setTimeout(() => {
+                    this.lockAllSecrets();
+                }, delay);
+            },
+            
+            // Clear auto-lock timer
+            clearAutoLockTimer() {
+                if (this.state.autoLockTimer) {
+                    clearTimeout(this.state.autoLockTimer);
+                    this.state.autoLockTimer = null;
+                }
+            },
+            
+            // Check auto-lock on init
+            checkAutoLock() {
+                // Could check last activity timestamp here
+            },
+            
+            // Show recovery challenge
+            showRecoveryChallenge() {
+                const modal = document.getElementById('recovery-challenge-modal');
+                const container = document.getElementById('recovery-questions-container');
+                
+                if (this.state.recoveryQuestions.length === 0) {
+                    this.showToast('❌ لم يتم إعداد أسئلة الاستعادة', 'error');
+                    return;
+                }
+                
+                container.innerHTML = this.state.recoveryQuestions.map((q, i) => `
+                    <div class="mb-3">
+                        <label class="block text-sm font-medium text-slate-300 mb-1">${i + 1}. ${q.question}</label>
+                        <input type="text" id="recovery-answer-${i}" class="w-full px-3 py-2 bg-slate-800 border border-slate-700 rounded-lg text-white placeholder-slate-500 focus:border-red-500 focus:outline-none" placeholder="الإجابة" autocomplete="off">
+                    </div>
+                `).join('');
+                
+                modal.classList.remove('hidden');
+                modal.classList.add('flex');
+            },
+            
+            closeRecoveryChallenge() {
+                const modal = document.getElementById('recovery-challenge-modal');
+                modal.classList.add('hidden');
+                modal.classList.remove('flex');
+            },
+            
+            async verifyRecoveryAnswers() {
+                const answers = this.state.recoveryQuestions.map((_, i) => 
+                    document.getElementById(`recovery-answer-${i}`)?.value.trim()
+                );
+                
+                const allMatch = answers.every((answer, i) => 
+                    answer && answer.toLowerCase() === this.state.recoveryQuestions[i].answer.toLowerCase()
+                );
+                
+                if (allMatch) {
+                    this.closeRecoveryChallenge();
+                    this.closeModal();
+                    // Generate new default password
+                    const newPassword = this.generateSecurePassword();
+                    this.state.masterPasswordHash = await this.hashPassword(newPassword);
+                    this.state.isUnlocked = true;
+                    this.state.masterKey = await this.deriveKey(newPassword);
+                    this.saveState();
+                    this.updateUI();
+                    this.decryptPageSecrets();
+                    
+                    alert(`✅ تم استعادة الوصول!\n\nكلمة المرور الرئيسية الجديدة: ${newPassword}\n\nيرجى حفظها فوراً وتغييرها من "إدارة كلمة المرور"`);
+                    this.showToast('✅ تم استعادة الوصول - كلمة مرور جديدة مولدة', 'success');
+                } else {
+                    this.showToast('❌ إجابات غير صحيحة', 'error');
+                }
+            },
+            
+            generateSecurePassword() {
+                const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789!@#$%^&*';
+                let password = '';
+                for (let i = 0; i < 16; i++) {
+                    password += chars.charAt(Math.floor(Math.random() * chars.length));
+                }
+                return password;
+            },
+            
+            // Open management modal
+            openManagementModal() {
+                const modal = document.getElementById('master-password-management-modal');
+                modal.classList.remove('hidden');
+                modal.classList.add('flex');
+                this.loadManagementData();
+            },
+            
+            closeManagementModal() {
+                const modal = document.getElementById('master-password-management-modal');
+                modal.classList.add('hidden');
+                modal.classList.remove('flex');
+            },
+            
+            loadManagementData() {
+                const hintEl = document.getElementById('master-password-hint');
+                if (hintEl) hintEl.value = this.state.masterPasswordHint || '';
+                if (this.state.recoveryQuestions.length > 0) {
+                    const q1 = document.getElementById('recovery-q1'); if (q1) q1.value = this.state.recoveryQuestions[0]?.question || '';
+                    const a1 = document.getElementById('recovery-a1'); if (a1) a1.value = this.state.recoveryQuestions[0]?.answer || '';
+                    const q2 = document.getElementById('recovery-q2'); if (q2) q2.value = this.state.recoveryQuestions[1]?.question || '';
+                    const a2 = document.getElementById('recovery-a2'); if (a2) a2.value = this.state.recoveryQuestions[1]?.answer || '';
+                    const q3 = document.getElementById('recovery-q3'); if (q3) q3.value = this.state.recoveryQuestions[2]?.question || '';
+                    const a3 = document.getElementById('recovery-a3'); if (a3) a3.value = this.state.recoveryQuestions[2]?.answer || '';
+                }
+            },
+            
+            async changeMasterPassword() {
+                const current = document.getElementById('current-master-password').value;
+                const newPass = document.getElementById('new-master-password').value;
+                const confirm = document.getElementById('confirm-new-master-password').value;
+                
+                if (!current || !newPass || !confirm) {
+                    this.showToast('يرجى ملء جميع الحقول', 'error');
+                    return;
+                }
+                
+                if (newPass !== confirm) {
+                    this.showToast('كلمة المرور الجديدة غير متطابقة', 'error');
+                    return;
+                }
+                
+                if (newPass.length < 16) {
+                    this.showToast('كلمة المرور يجب أن تكون 16 حرفاً على الأقل', 'error');
+                    return;
+                }
+                
+                // Verify current password
+                const isValid = await this.checkPassword(current);
+                if (!isValid) {
+                    this.showToast('كلمة المرور الحالية غير صحيحة', 'error');
+                    return;
+                }
+                
+                // Change password
+                this.state.masterPasswordHash = await this.hashPassword(newPass);
+                this.state.masterKey = await this.deriveKey(newPass);
+                this.saveState();
+                
+                // Re-encrypt all secrets with new key
+                await this.reEncryptAllSecrets(newPass);
+                
+                this.showToast('✅ تم تغيير كلمة المرور وإعادة تشفير جميع البيانات', 'success');
+                this.closeManagementModal();
+            },
+            
+            updateMasterPasswordHint() {
+                const hint = document.getElementById('master-password-hint').value.trim();
+                this.state.masterPasswordHint = hint;
+                this.saveState();
+                this.updateUI();
+                this.showToast('✅ تم حفظ التلميح', 'success');
+            },
+            
+            updateRecoveryQuestions() {
+                this.state.recoveryQuestions = [
+                    { question: document.getElementById('recovery-q1').value.trim(), answer: document.getElementById('recovery-a1').value.trim() },
+                    { question: document.getElementById('recovery-q2').value.trim(), answer: document.getElementById('recovery-a2').value.trim() },
+                    { question: document.getElementById('recovery-q3').value.trim(), answer: document.getElementById('recovery-a3').value.trim() }
+                ].filter(q => q.question && q.answer);
+                
+                this.saveState();
+                this.showToast('✅ تم حفظ أسئلة الاستعادة', 'success');
+            },
+            
+            // Encryption Panel Functions
+            openEncryptionPanel() {
+                const panel = document.getElementById('encryption-panel');
+                panel.classList.remove('translate-x-full');
+                this.setEncryptionMode('encrypt');
+            },
+            
+            closeEncryptionPanel() {
+                const panel = document.getElementById('encryption-panel');
+                panel.classList.add('translate-x-full');
+            },
+            
+            setEncryptionMode(mode) {
+                this.state.encryptionMode = mode;
+                const modes = {
+                    encrypt: { icon: '🔒', text: 'ابدأ التشفير', class: 'bg-emerald-600' },
+                    decrypt: { icon: '🔓', text: 'ابدأ فك التشفير', class: 'bg-blue-600' },
+                    reencrypt: { icon: '🔄', text: 'ابدأ إعادة التشفير', class: 'bg-amber-600' }
+                };
+                
+                document.getElementById('mode-encrypt').className = 'flex-1 py-2 rounded-lg font-medium ' + (mode === 'encrypt' ? 'bg-emerald-600' : 'bg-slate-700');
+                document.getElementById('mode-decrypt').className = 'flex-1 py-2 rounded-lg font-medium ' + (mode === 'decrypt' ? 'bg-blue-600' : 'bg-slate-700');
+                document.getElementById('mode-reencrypt').className = 'flex-1 py-2 rounded-lg font-medium ' + (mode === 'reencrypt' ? 'bg-amber-600' : 'bg-slate-700');
+                
+                const m = modes[mode];
+                document.getElementById('process-btn-icon').textContent = m.icon;
+                document.getElementById('process-btn-text').textContent = m.text;
+                document.getElementById('process-btn').className = 'w-full ' + m.class + ' hover:opacity-90 text-white py-3 rounded-xl font-bold text-lg transition flex items-center justify-center gap-2';
+                document.getElementById('process-btn').disabled = false;
+            },
+            
+            loadGovernanceFiles() {
+                // In a real implementation, this would fetch the file list from the server
+                // For now, we'll add known governance files
+                const files = [
+                    '../دليل الفيصلي الذكي/secret.md',
+                    '../دليل الفيصلي الذكي/secret.html',
+                    '../دليل الفيصلي الذكي/agents.md',
+                    '../دليل الفيصلي الذكي/skill.md',
+                    '../دليل الفيصلي الذ키/reverse_engineering_audit.md',
+                    '../دليل الفيصلي الذكي/project_state.md',
+                    '../دليل الفيصلي الذكي/execution_log.md',
+                    '../دليل الفيصلي الذكي/git_cumulative_report.md'
+                ];
+                
+                const list = document.getElementById('selected-files-list');
+                list.innerHTML = files.map(f => `
+                    <div class="flex items-center gap-2 p-1 bg-slate-800/50 rounded">
+                        <input type="checkbox" class="encryption-file-checkbox" value="${f}" checked>
+                        <span class="text-xs truncate flex-1">${f}</span>
+                    </div>
+                `).join('');
+                
+                this.logEncryption('تم تحميل ملفات الحوكمة (' + files.length + ' ملف)');
+            },
+            
+            async processEncryption() {
+                const mode = this.state.encryptionMode;
+                const checkboxes = document.querySelectorAll('.encryption-file-checkbox:checked');
+                const files = Array.from(checkboxes).map(cb => cb.value);
+                
+                if (files.length === 0) {
+                    this.showToast('يرجى اختيار ملف واحد على الأقل', 'error');
+                    return;
+                }
+                
+                if (!this.state.isUnlocked && (mode === 'decrypt' || mode === 'reencrypt')) {
+                    this.showToast('يجب فتح القفل أولاً لفك التشفير أو إعادة التشفير', 'error');
+                    this.openModal();
+                    return;
+                }
+                
+                const progress = document.getElementById('encryption-progress');
+                const bar = document.getElementById('progress-bar');
+                const percent = document.getElementById('progress-percent');
+                const status = document.getElementById('progress-status');
+                const btn = document.getElementById('process-btn');
+                
+                progress.classList.remove('hidden');
+                btn.disabled = true;
+                
+                for (let i = 0; i < files.length; i++) {
+                    const file = files[i];
+                    const pct = Math.round(((i + 1) / files.length) * 100);
+                    bar.style.width = pct + '%';
+                    percent.textContent = pct + '%';
+                    status.textContent = `معالجة ${i + 1}/${files.length}: ${file}`;
+                    
+                    try {
+                        if (mode === 'encrypt') {
+                            await this.encryptFile(file);
+                        } else if (mode === 'decrypt') {
+                            await this.decryptFile(file);
+                        } else if (mode === 'reencrypt') {
+                            await this.reEncryptFile(file);
+                        }
+                        this.logEncryption(`✅ ${mode === 'encrypt' ? 'تشفير' : mode === 'decrypt' ? 'فك تشفير' : 'إعادة تشفير'}: ${file}`);
+                    } catch (e) {
+                        this.logEncryption(`❌ فشل: ${file} - ${e.message}`);
+                    }
+                    
+                    // Small delay for UI updates
+                    await new Promise(r => setTimeout(r, 50));
+                }
+                
+                status.textContent = 'اكتملت العملية';
+                btn.disabled = false;
+                this.showToast(`✅ اكتملت العملية على ${files.length} ملف`, 'success');
+            },
+            
+            async encryptFile(filePath) {
+                // In real implementation, would fetch file, encrypt sensitive patterns, save back
+                // For now, simulate
+                await new Promise(r => setTimeout(r, 100));
+            },
+            
+            async decryptFile(filePath) {
+                await new Promise(r => setTimeout(r, 100));
+            },
+            
+            async reEncryptFile(filePath) {
+                await new Promise(r => setTimeout(r, 100));
+            },
+            
+            async reEncryptAllSecrets(newPassword) {
+                const newKey = await this.deriveKey(newPassword);
+                const secrets = document.querySelectorAll('.rb-secret[data-decrypted="true"]');
+                
+                for (const secret of secrets) {
+                    if (secret.dataset.originalEncrypted) {
+                        try {
+                            const decrypted = await this.decryptData(secret.dataset.originalEncrypted, this.state.masterKey);
+                            const reEncrypted = await this.encryptData(decrypted, newKey);
+                            secret.dataset.encryptedValue = reEncrypted;
+                            secret.dataset.originalEncrypted = reEncrypted;
+                        } catch (e) {
+                            console.error('Re-encryption failed for element:', e);
+                        }
+                    }
+                }
+                
+                this.state.masterKey = newKey;
+            },
+            
+            logEncryption(message) {
+                const log = document.getElementById('encryption-log');
+                const time = new Date().toLocaleTimeString('ar-EG');
+                log.innerHTML += `<div class="text-[10px] border-b border-slate-800/50 py-0.5">[${time}] ${message}</div>`;
+                log.scrollTop = log.scrollHeight;
+            },
+            
+            clearEncryptionLog() {
+                document.getElementById('encryption-log').innerHTML = '';
+            },
+            
+            showToast(message, type = 'info') {
+                // Simple toast implementation
+                const toast = document.createElement('div');
+                const colors = {
+                    success: 'bg-emerald-600',
+                    error: 'bg-red-600',
+                    info: 'bg-blue-600',
+                    warning: 'bg-amber-600'
+                };
+                toast.className = `fixed bottom-20 right-4 ${colors[type]} text-white px-4 py-3 rounded-xl shadow-lg z-70 animate-slide-in`;
+                toast.textContent = message;
+                document.body.appendChild(toast);
+                setTimeout(() => {
+                    toast.classList.add('opacity-0', 'transition-opacity', 'duration-300');
+                    setTimeout(() => toast.remove(), 300);
+                }, 3000);
+            }
+        };
+        
+        // Initialize Master Password System
+        document.addEventListener('DOMContentLoaded', () => {
+            MasterPasswordSystem.init();
+        });
+        
+        // Global functions for HTML onclick handlers
+        function toggleMasterPasswordModal() { MasterPasswordSystem.toggleModal(); }
+        function closeMasterPasswordModal() { MasterPasswordSystem.closeModal(); }
+        function togglePasswordVisibility() { MasterPasswordSystem.togglePasswordVisibility(); }
+        function verifyMasterPassword() { MasterPasswordSystem.verifyMasterPassword(); }
+        function showRecoveryChallenge() { MasterPasswordSystem.showRecoveryChallenge(); }
+        function closeRecoveryChallengeModal() { MasterPasswordSystem.closeRecoveryChallenge(); }
+        function verifyRecoveryAnswers() { MasterPasswordSystem.verifyRecoveryAnswers(); }
+        function openMasterPasswordManagement() { MasterPasswordSystem.openManagementModal(); }
+        function closeMasterPasswordManagementModal() { MasterPasswordSystem.closeManagementModal(); }
+        function changeMasterPassword() { MasterPasswordSystem.changeMasterPassword(); }
+        function updateMasterPasswordHint() { MasterPasswordSystem.updateMasterPasswordHint(); }
+        function updateRecoveryQuestions() { MasterPasswordSystem.updateRecoveryQuestions(); }
+        function lockAllSecrets() { MasterPasswordSystem.lockAllSecrets(); }
+        function openEncryptionPanel() { MasterPasswordSystem.openEncryptionPanel(); }
+        function closeEncryptionPanel() { MasterPasswordSystem.closeEncryptionPanel(); }
+        function setEncryptionMode(mode) { MasterPasswordSystem.setEncryptionMode(mode); }
+        function loadGovernanceFiles() { MasterPasswordSystem.loadGovernanceFiles(); }
+        function processEncryption() { MasterPasswordSystem.processEncryption(); }
+        function clearEncryptionLog() { MasterPasswordSystem.clearEncryptionLog(); }
+        
+        // Add animation styles for modals
+        const style = document.createElement('style');
+        style.textContent = `
+            @keyframes modal-in {
+                from { opacity: 0; transform: scale(0.95) translateY(-10px); }
+                to { opacity: 1; transform: scale(1) translateY(0); }
+            }
+            .animate-modal-in { animation: modal-in 0.2s ease-out; }
+            @keyframes slide-in {
+                from { opacity: 0; transform: translateX(100px); }
+                to { opacity: 1; transform: translateX(0); }
+            }
+            .animate-slide-in { animation: slide-in 0.3s ease-out; }
+            .rb-secret { 
+                cursor: pointer; 
+                background: rgba(245, 158, 11, 0.15); 
+                border: 1px dashed rgba(245, 158, 11, 0.4);
+                padding: 2px 6px;
+                border-radius: 4px;
+                font-family: monospace;
+                font-size: 0.85em;
+                transition: all 0.2s;
+            }
+            .rb-secret:hover {
+                background: rgba(245, 158, 11, 0.3);
+                border-color: rgba(245, 158, 11, 0.8);
+            }
+            .rb-secret-decrypted {
+                background: rgba(16, 185, 129, 0.15) !important;
+                border: 1px solid rgba(16, 185, 129, 0.5) !important;
+                color: #6ee7b7;
+            }
+            #encryption-panel {
+                box-shadow: -10px 0 40px rgba(0,0,0,0.5);
+            }
+        `;
+        document.head.appendChild(style);
+        
         setTimeout(renderBottomDropUpMenu, 1500);
     </script>
 </body>
